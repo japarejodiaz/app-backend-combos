@@ -20,6 +20,8 @@ import { ActivateTableUseCase }
   from '../../../application/table/use-cases/activate-table.use-case';
 import { DeactivateTableUseCase }
   from '../../../application/table/use-cases/deactivate-table.use-case';
+import { GetOpenOrderByTableUseCase }
+  from '../../../application/combos-sale/use-cases/get-open-order-by-table.use-case';
 
 
 import { DiningTableRepository }
@@ -31,10 +33,19 @@ import { DiningTableOrmEntity }
 import { PostgresDiningTableRepository }
   from '../../../infrastructure/persistence/postgres/repositories/dining-table.postgres.repository';
 
+import { CustomerOrderRepository }
+  from '../../../domain/order/repositories/customer-order.repository';
+import { CustomerOrderOrmEntity }
+  from '../../../infrastructure/persistence/postgres/entities/customer-order.orm-entity';
+
+import { PostgresCustomerOrderRepository }
+  from '../../../infrastructure/persistence/postgres/repositories/customer-order.postgres.repository';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       DiningTableOrmEntity,
+      CustomerOrderOrmEntity,
     ]),
   ],
 
@@ -51,6 +62,7 @@ import { PostgresDiningTableRepository }
     UpdateTableUseCase,
     ActivateTableUseCase,
     DeactivateTableUseCase,
+    GetOpenOrderByTableUseCase,
     {
       provide:
       DiningTableRepository,
@@ -59,6 +71,14 @@ import { PostgresDiningTableRepository }
       PostgresDiningTableRepository,
     },
 
+
+    {
+      provide:
+      CustomerOrderRepository,
+
+      useClass:
+      PostgresCustomerOrderRepository,
+    },
 
   ],
 

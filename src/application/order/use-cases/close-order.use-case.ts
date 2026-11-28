@@ -10,6 +10,12 @@ import { CustomerOrderRepository }
 import { OrderStatus }
   from '../../../domain/order/enums/order-status.enum';
 
+import { ComboSaleRepository }
+  from '../../../domain/combo-sale/repositories/combo-sale.repository';
+
+import { ComboSaleStatus }
+  from '../../../domain/combo-sale/enums/combo-sale-status.enum';
+
 import { UserRole }
   from '../../../domain/user/enums/user-role.enum';
 
@@ -19,6 +25,8 @@ export class CloseOrderUseCase {
   constructor(
     private readonly repository:
     CustomerOrderRepository,
+    private readonly comboSaleRepository:
+    ComboSaleRepository,
   ) {}
 
   async execute(
@@ -27,6 +35,7 @@ export class CloseOrderUseCase {
   ) {
 
     const order =
+
       currentUser.role ===
       UserRole.SUPER_ADMIN
 
@@ -54,6 +63,32 @@ export class CloseOrderUseCase {
 
       throw new ConflictException(
         'Order is not open',
+      );
+
+    }
+
+    const sales =
+      await this.comboSaleRepository
+        .findByOrderId(
+          order.id,
+        );
+
+    const openSales =
+      sales.filter(
+
+        sale =>
+
+          sale.status ===
+          ComboSaleStatus.OPEN,
+
+      );
+
+    if (
+      openSales.length > 0
+    ) {
+
+      throw new ConflictException(
+        'Order has open combo sales',
       );
 
     }

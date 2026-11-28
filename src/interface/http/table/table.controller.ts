@@ -37,6 +37,8 @@ import { ActivateTableUseCase }
   from '../../../application/table/use-cases/activate-table.use-case';
 import { DeactivateTableUseCase }
   from '../../../application/table/use-cases/deactivate-table.use-case';
+import { GetOpenOrderByTableUseCase }
+  from '../../../application/combos-sale/use-cases/get-open-order-by-table.use-case';
 
 import { CreateTableDto }
   from '../../../application/table/dto/create-table.dto';
@@ -48,6 +50,8 @@ import { TableResponseDto }
 
 import { ErrorResponseDto }
   from '../../../shared/dto/error-response.dto';
+import { OrderResponseDto }
+  from '../order/dto/order-response.dto';
 
 import { JwtAuthGuard }
   from '../../../infrastructure/security/guards/jwt-auth.guard';
@@ -83,6 +87,9 @@ import { UserRole }
       ActivateTableUseCase,
       private readonly deactivateTableUseCase:
       DeactivateTableUseCase,
+      private readonly getOpenOrderByTableUseCase:
+      GetOpenOrderByTableUseCase,
+
     ) {}
 
     @Post()
@@ -446,6 +453,60 @@ import { UserRole }
       return this.activateTableUseCase.execute(
         currentUser,
         id,
+      );
+
+    }
+
+    /**
+     * Obtiene la comanda abierta de una mesa por su ID.
+     * @param currentUser
+     * @param tableId
+     */
+
+    @Get(':id/order')
+    @Version('1')
+
+    @UseGuards(
+      JwtAuthGuard,
+      RolesGuard,
+    )
+
+    @Roles(
+      UserRole.SUPER_ADMIN,
+      UserRole.OWNER,
+      UserRole.MANAGER,
+      UserRole.CASHIER,
+      UserRole.WAITER,
+    )
+
+    @ApiBearerAuth()
+
+    @ApiOperation({
+      summary:
+        'Obtener comanda abierta de la mesa',
+    })
+
+    @ApiOkResponse({
+      type: OrderResponseDto,
+    })
+
+    @ApiNotFoundResponse({
+      type: ErrorResponseDto,
+    })
+
+    getOpenOrder(
+
+      @CurrentUser()
+      currentUser: any,
+
+      @Param('id')
+      tableId: string,
+
+    ) {
+
+      return this.getOpenOrderByTableUseCase.execute(
+        currentUser,
+        tableId,
       );
 
     }

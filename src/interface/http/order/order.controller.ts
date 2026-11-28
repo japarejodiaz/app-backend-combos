@@ -9,39 +9,34 @@ import {
   ApiTags,
   ApiNotFoundResponse,
   ApiOkResponse,
-  ApiParam
+  ApiParam,
+  ApiUnauthorizedResponse,
+  ApiForbiddenResponse
 
 } from '@nestjs/swagger';
 
 import { CreateOrderUseCase } from '../../../application/order/use-cases/create-order.use-case';
-
 import { CreateOrderDto } from '../../../application/order/dto/create-order.dto';
-
 import { GetOrdersUseCase } from '../../../application/order/use-cases/get-orders.use-case';
-
 import { GetOrderByNumberUseCase }
   from '../../../application/order/use-cases/get-order-by-number.use-case';
-
 import { GetOrderByIdUseCase }
   from '../../../application/order/use-cases/get-order-by-id.use-case';
 import { CloseOrderUseCase } from '../../../application/order/use-cases/close-order.use-case';
 import { CancelOrderUseCase } from '../../../application/order/use-cases/cancel-order.use-case';
 import { CreateOrderComboSaleUseCase } from '../../../application/combos-sale/use-cases/create-order-combo-sale.use-case';
-
-import { CreateComboSaleDto } from '../../../application/combos-sale/dto/create-combo-sale.dto';
-
-import { OrderResponseDto } from './dto/order-response.dto';
-
+import { CreateComboSaleDto } from '../../../application/combos-sale/dto/create-combo-sale.dto'
+import { GetOrderComboSalesUseCase } from '../../../application/combos-sale/use-cases/get-order-combo-sales.use-case';
+import { GetOrderSummaryUseCase } from '../../../application/order/use-cases/get-order-summary.use-case';
+import { OrderResponseDto } from './dto/order-response.dto'
+import { ComboSaleResponseDto } from '../combo-sale/dto/combo-sale-response.dto';
 import { ErrorResponseDto } from '../../../shared/dto/error-response.dto';
+import { OrderSummaryDto } from './dto/order-summary.dto';
 
 import { JwtAuthGuard } from '../../../infrastructure/security/guards/jwt-auth.guard';
-
 import { RolesGuard } from '../../../infrastructure/security/guards/roles.guard';
-
 import { CurrentUser } from '../../../shared/decorators/current-user.decorator';
-
 import { Roles } from '../../../shared/decorators/roles.decorator';
-
 import { UserRole } from '../../../domain/user/enums/user-role.enum';
 
 @ApiTags('Orders')
@@ -63,6 +58,11 @@ export class OrderController {
     CancelOrderUseCase,
     private readonly createOrderComboSaleUseCase:
     CreateOrderComboSaleUseCase,
+    private readonly getOrderComboSalesUseCase:
+    GetOrderComboSalesUseCase,
+    private readonly getOrderSummaryUseCase:
+    GetOrderSummaryUseCase,
+
   ) {}
 
   /**
@@ -142,9 +142,18 @@ export class OrderController {
     summary: 'Obtener comandas',
   })
 
-  @ApiCreatedResponse({
+  @ApiOkResponse({
+    description: 'Listado de comandas',
     type: OrderResponseDto,
     isArray: true,
+  })
+
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
   })
 
   findAll(
@@ -187,7 +196,20 @@ export class OrderController {
   })
 
   @ApiOkResponse({
+    description: 'Comanda encontrada',
     type: OrderResponseDto,
+  })
+
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
   })
 
   findByNumber(
@@ -235,10 +257,19 @@ export class OrderController {
   })
 
   @ApiOkResponse({
+    description: 'Comanda encontrada',
     type: OrderResponseDto,
   })
 
   @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiForbiddenResponse({
     type: ErrorResponseDto,
   })
 
@@ -291,11 +322,20 @@ export class OrderController {
     type: OrderResponseDto,
   })
 
+  @ApiConflictResponse({
+    description: 'La comanda no está abierta',
+    type: ErrorResponseDto,
+  })
+
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
   })
 
-  @ApiConflictResponse({
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiForbiddenResponse({
     type: ErrorResponseDto,
   })
 
@@ -347,11 +387,20 @@ export class OrderController {
     type: OrderResponseDto,
   })
 
+  @ApiConflictResponse({
+    description: 'La comanda no está abierta',
+    type: ErrorResponseDto,
+  })
+
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
   })
 
-  @ApiConflictResponse({
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiForbiddenResponse({
     type: ErrorResponseDto,
   })
 
@@ -400,11 +449,35 @@ export class OrderController {
       'Agregar venta a una comanda',
   })
 
-  @ApiCreatedResponse()
+  @ApiCreatedResponse({
+    description:
+      'Venta asociada a la comanda correctamente',
+    type: ComboSaleResponseDto,
+  })
 
-  @ApiConflictResponse()
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+  })
 
-  @ApiNotFoundResponse()
+  @ApiConflictResponse({
+    description:
+      'La comanda no está abierta',
+    type: ErrorResponseDto,
+  })
+
+  @ApiNotFoundResponse({
+    description:
+      'Comanda no encontrada',
+    type: ErrorResponseDto,
+  })
+
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
+  })
 
   createComboSale(
 
@@ -427,5 +500,131 @@ export class OrderController {
       );
 
   }
+
+  /**
+   * Obtener ventas de una comanda
+   * @param currentUser
+   * @param id
+   */
+
+  @Get(':id/combo-sales')
+  @Version('1')
+
+  @UseGuards(
+    JwtAuthGuard,
+    RolesGuard,
+  )
+
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.OWNER,
+    UserRole.MANAGER,
+    UserRole.WAITER,
+  )
+
+  @ApiBearerAuth()
+
+  @ApiOperation({
+    summary:
+      'Obtener ventas de una comanda',
+  })
+
+  @ApiOkResponse({
+    description:
+      'Ventas asociadas a la comanda',
+  })
+
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
+  })
+
+  getComboSales(
+
+    @CurrentUser()
+    currentUser: any,
+
+    @Param('id')
+    id: string,
+
+  ) {
+
+    return this
+      .getOrderComboSalesUseCase
+      .execute(
+        currentUser,
+        id,
+      );
+
+  }
+
+  /**
+   * Resumen de comanda
+   * @param currentUser
+   * @param id
+   */
+
+  @Get(':id/summary')
+  @Version('1')
+
+  @UseGuards(
+    JwtAuthGuard,
+    RolesGuard,
+  )
+
+  @Roles(
+    UserRole.SUPER_ADMIN,
+    UserRole.OWNER,
+    UserRole.MANAGER,
+    UserRole.WAITER,
+  )
+
+  @ApiBearerAuth()
+
+  @ApiOperation({
+    summary:
+      'Resumen de comanda',
+  })
+
+  @ApiOkResponse({
+    type: OrderSummaryDto,
+  })
+
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiUnauthorizedResponse({
+    type: ErrorResponseDto,
+  })
+
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
+  })
+
+  getSummary(
+
+    @CurrentUser()
+    currentUser: any,
+
+    @Param('id')
+    id: string,
+
+  ) {
+
+    return this.getOrderSummaryUseCase.execute(
+      currentUser,
+      id,
+    );
+
+  }
+
 
 }
