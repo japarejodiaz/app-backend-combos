@@ -23,4 +23,12 @@ export abstract class ComboSaleRepository {
       orderId: string,
     ): Promise<ComboSale[]>;
 
+    abstract countOpenSales(
+      companyId: string,
+    ): Promise<number>;
+
+    abstract findOpenSales(
+      companyId: string,
+    ): Promise<ComboSale[]>;
+
 }

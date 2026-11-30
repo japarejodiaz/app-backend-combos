@@ -35,6 +35,7 @@ import { ComboSaleRepository } from '../../../domain/combo-sale/repositories/com
 import { PostgresComboSaleRepository } from '../../../infrastructure/persistence/postgres/repositories/combo-sale.postgres.repository';
 import { GetOrderComboSalesUseCase } from '../../../application/combos-sale/use-cases/get-order-combo-sales.use-case';
 import { GetOrderSummaryUseCase } from '../../../application/order/use-cases/get-order-summary.use-case';
+
 import { CustomerOrderRepository }
   from '../../../domain/order/repositories/customer-order.repository';
 
@@ -99,6 +100,13 @@ import { ComboSaleOrmEntity } from '../../../infrastructure/persistence/postgres
       useClass:
       PostgresComboSaleRepository,
     }
+
+  ],
+  exports: [
+
+    CustomerOrderRepository,
+
+    ComboSaleRepository,
 
   ],
 

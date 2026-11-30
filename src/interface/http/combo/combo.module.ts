@@ -64,11 +64,7 @@ import { PostgresComboRepository }
 
   exports: [
 
-    {
-      provide: ComboRepository,
-      useClass:
-      PostgresComboRepository,
-    },
+    ComboRepository,
 
   ],
 

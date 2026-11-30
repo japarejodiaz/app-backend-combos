@@ -100,4 +100,31 @@ export class DeliveryLogPostgresRepository
     );
 
   }
+
+  async countTodayDeliveries(
+    companyId: string,
+  ): Promise<number> {
+
+    const result =
+      await this.repository
+        .createQueryBuilder('delivery')
+        .select(
+          'COUNT(*)',
+          'count',
+        )
+        .where(
+          'delivery.companyId = :companyId',
+          { companyId },
+        )
+        .andWhere(
+          'DATE(delivery.createdAt) = CURRENT_DATE',
+        )
+        .getRawOne();
+
+    return Number(
+      result.count,
+    );
+
+  }
+
 }

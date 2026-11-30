@@ -16,6 +16,14 @@ import {swaggerConfig} from './infrastructure/config/swagger.config';
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
 
+    app.enableCors({
+        origin: [
+            'http://localhost:4200',
+        ],
+        credentials: true,
+    });
+
+
     const configService = app.get(ConfigService);
 
     const logger = new Logger('Bootstrap');

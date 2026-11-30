@@ -32,4 +32,8 @@ export abstract class ComboRepository {
     combo: Combo,
   ): Promise<Combo>;
 
+  abstract countActiveCombos(
+    companyId: string,
+  ): Promise<number>;
+
 }

@@ -13,6 +13,10 @@ export abstract class DeliveryLogRepository {
   abstract findByCompanyAndComboSaleId(
     companyId: string,
     comboSaleId: string,
-  ): Promise<DeliveryLog[]>;
+  ): Promise<DeliveryLog[]>
+
+  abstract countTodayDeliveries(
+    companyId: string,
+  ): Promise<number>;
 
 }

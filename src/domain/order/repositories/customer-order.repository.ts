@@ -42,6 +42,14 @@ export abstract class CustomerOrderRepository {
     orderNumber: string,
   ): Promise<CustomerOrder | null>;
 
+  abstract countOpenOrders(
+    companyId: string,
+  ): Promise<number>;
+
+  abstract countOccupiedTables(
+    companyId: string,
+  ): Promise<number>;
+
 
 
 }

@@ -278,5 +278,48 @@ export class PostgresCustomerOrderRepository
 
   }
 
+  async countOpenOrders(
+    companyId: string,
+  ): Promise<number> {
+
+    return this.repository.count({
+      where: {
+        companyId,
+        status: OrderStatus.OPEN,
+      },
+    });
+
+  }
+
+  async countOccupiedTables(
+    companyId: string,
+  ): Promise<number> {
+
+    const result =
+      await this.repository
+        .createQueryBuilder('o')
+        .select(
+          'COUNT(DISTINCT o.tableId)',
+          'count',
+        )
+        .where(
+          'o.companyId = :companyId',
+          { companyId },
+        )
+        .andWhere(
+          'o.status = :status',
+          {
+            status:
+            OrderStatus.OPEN,
+          },
+        )
+        .getRawOne();
+
+    return Number(
+      result.count,
+    );
+
+  }
+
 
 }

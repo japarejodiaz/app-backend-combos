@@ -208,4 +208,22 @@ export class PostgresComboRepository
 
   }
 
+  async countActiveCombos(
+    companyId: string,
+  ): Promise<number> {
+
+    return this.repository.count({
+
+      where: {
+
+        companyId,
+
+        active: true,
+
+      },
+
+    });
+
+  }
+
 }

@@ -8,7 +8,10 @@ import { ComboSaleRepository } from '../../../../domain/combo-sale/repositories/
 
 import { ComboSale } from '../../../../domain/combo-sale/entities/combo-sale.entity';
 
-import { ComboSaleOrmEntity } from '../entities/combo-sale.orm-entity';
+import { ComboSaleOrmEntity } from '../entities/combo-sale.orm-entity'
+
+import { ComboSaleStatus }
+ from '../../../../domain/combo-sale/enums/combo-sale-status.enum'
 
 @Injectable()
 export class PostgresComboSaleRepository
@@ -134,6 +137,70 @@ export class PostgresComboSaleRepository
 
         where: {
           orderId,
+        },
+
+      });
+
+    return entities.map(
+
+      entity =>
+
+        new ComboSale(
+
+          entity.id,
+
+          entity.companyId,
+
+          entity.comboId,
+
+          entity.totalUnits,
+
+          entity.deliveredUnits,
+
+          entity.status as any,
+
+          entity.orderId,
+
+        ),
+
+    );
+
+  }
+
+  async countOpenSales(
+    companyId: string,
+  ): Promise<number> {
+
+    return this.repository.count({
+
+      where: {
+
+        companyId,
+
+        status:
+        ComboSaleStatus.OPEN,
+
+      },
+
+    });
+
+  }
+
+
+  async findOpenSales(
+    companyId: string,
+  ): Promise<ComboSale[]> {
+
+    const entities =
+      await this.repository.find({
+
+        where: {
+
+          companyId,
+
+          status:
+          ComboSaleStatus.OPEN,
+
         },
 
       });
