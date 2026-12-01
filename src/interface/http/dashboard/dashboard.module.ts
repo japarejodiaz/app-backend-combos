@@ -6,6 +6,8 @@ import { DashboardController }
 
 import { GetDashboardSummaryUseCase }
   from '../../../application/dashboard/use-cases/get-dashboard-summary.use-case';
+import { GetActiveQrSalesUseCase }
+  from '../../../application/dashboard/use-cases/get-active-qr-sales.use-case';
 
 import { OrderModule }
   from '../order/order.module';
@@ -20,28 +22,10 @@ import { ComboSaleRepository } from '../../../domain/combo-sale/repositories/com
 import { DeliveryLogPostgresRepository } from '../../../infrastructure/persistence/postgres/repositories/delivery-log.postgres.repository';
 
 @Module({
+  imports: [OrderModule, ComboModule, DeliveryLogModule],
 
-  imports: [
+  controllers: [DashboardController],
 
-    OrderModule,
-
-    ComboModule,
-
-    DeliveryLogModule,
-
-  ],
-
-  controllers: [
-
-    DashboardController,
-
-  ],
-
-  providers: [
-
-    GetDashboardSummaryUseCase,
-
-  ],
-
+  providers: [GetDashboardSummaryUseCase, GetActiveQrSalesUseCase],
 })
 export class DashboardModule {}

@@ -4,11 +4,14 @@ import {
   Entity,
   PrimaryColumn,
   UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
+
+import { DiningTableOrmEntity } from './dining-table.orm-entity';
 
 @Entity('orders')
 export class CustomerOrderOrmEntity {
-
   @PrimaryColumn('uuid')
   id: string;
 
@@ -65,4 +68,9 @@ export class CustomerOrderOrmEntity {
   })
   updatedAt: Date;
 
+  @ManyToOne(() => DiningTableOrmEntity)
+  @JoinColumn({
+    name: 'table_id',
+  })
+  table: DiningTableOrmEntity | null;
 }

@@ -29,62 +29,60 @@ import { UserRole }
 
 import { GetDashboardSummaryUseCase }
   from '../../../application/dashboard/use-cases/get-dashboard-summary.use-case';
+import { GetActiveQrSalesUseCase } from '../../../application/dashboard/use-cases/get-active-qr-sales.use-case';
 
 import { DashboardSummaryDto }
   from './dto/dashboard-summary.dto';
+import { ActiveQrSaleDto } from './dto/active-qr-sale.dto';
 
 @ApiTags('Dashboard')
 @Controller('dashboard')
 export class DashboardController {
-
   constructor(
-    private readonly getDashboardSummaryUseCase:
-    GetDashboardSummaryUseCase,
+    private readonly getDashboardSummaryUseCase: GetDashboardSummaryUseCase,
+    private readonly getActiveQrSalesUseCase: GetActiveQrSalesUseCase,
   ) {}
 
   @Get('summary')
   @Version('1')
-
-  @UseGuards(
-    JwtAuthGuard,
-    RolesGuard,
-  )
-
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(
-
     UserRole.SUPER_ADMIN,
 
     UserRole.OWNER,
 
     UserRole.MANAGER,
-
   )
-
   @ApiBearerAuth()
-
   @ApiOperation({
-    summary:
-      'Dashboard summary',
+    summary: 'Dashboard summary',
   })
-
   @ApiOkResponse({
-    type:
-    DashboardSummaryDto,
+    type: DashboardSummaryDto,
   })
-
   summary(
-
     @CurrentUser()
     currentUser: any,
-
   ) {
-
-    return this
-      .getDashboardSummaryUseCase
-      .execute(
-        currentUser,
-      );
-
+    return this.getDashboardSummaryUseCase.execute(currentUser);
   }
 
+  @Get('active-qr-sales')
+  @Version('1')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN, UserRole.OWNER, UserRole.MANAGER)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Active QR sales',
+  })
+  @ApiOkResponse({
+    type: ActiveQrSaleDto,
+    isArray: true,
+  })
+  activeQrSales(
+    @CurrentUser()
+    currentUser: any,
+  ) {
+    return this.getActiveQrSalesUseCase.execute(currentUser);
+  }
 }

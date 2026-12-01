@@ -1,34 +1,22 @@
 import { ComboSale } from '../entities/combo-sale.entity';
 
 export abstract class ComboSaleRepository {
+  abstract create(comboSale: ComboSale): Promise<ComboSale>;
 
-    abstract create(
-        comboSale: ComboSale,
-    ): Promise<ComboSale>;
+  abstract findById(id: string): Promise<ComboSale | null>;
 
-    abstract findById(
-        id: string,
-    ): Promise<ComboSale | null>;
+  abstract update(comboSale: ComboSale): Promise<ComboSale>;
 
-    abstract update(
-      comboSale: ComboSale,
-    ): Promise<ComboSale>;
+  abstract findByCompanyAndId(
+    companyId: string,
+    id: string,
+  ): Promise<ComboSale | null>;
 
-    abstract findByCompanyAndId(
-      companyId: string,
-      id: string,
-    ): Promise<ComboSale | null>;
+  abstract findByOrderId(orderId: string): Promise<ComboSale[]>;
 
-    abstract findByOrderId(
-      orderId: string,
-    ): Promise<ComboSale[]>;
+  abstract countOpenSales(companyId: string): Promise<number>;
 
-    abstract countOpenSales(
-      companyId: string,
-    ): Promise<number>;
+  abstract findOpenSales(companyId: string): Promise<ComboSale[]>;
 
-    abstract findOpenSales(
-      companyId: string,
-    ): Promise<ComboSale[]>;
-
+  abstract findActiveSalesForDashboard(companyId: string): Promise<any[]>;
 }
