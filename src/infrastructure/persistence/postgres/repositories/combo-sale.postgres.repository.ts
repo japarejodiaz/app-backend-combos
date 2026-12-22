@@ -8,10 +8,12 @@ import { ComboSaleRepository } from '../../../../domain/combo-sale/repositories/
 
 import { ComboSale } from '../../../../domain/combo-sale/entities/combo-sale.entity';
 
-import { ComboSaleOrmEntity } from '../entities/combo-sale.orm-entity'
+import { ComboSaleOrmEntity } from '../entities/combo-sale.orm-entity';
 
 import { ComboSaleStatus }
- from '../../../../domain/combo-sale/enums/combo-sale-status.enum'
+ from '../../../../domain/combo-sale/enums/combo-sale-status.enum';
+
+import { ComboSaleListItem } from '../../../../domain/combo-sale/entities/combo-sale-list-item.entity';
 
 @Injectable()
 export class PostgresComboSaleRepository implements ComboSaleRepository {
@@ -198,5 +200,124 @@ export class PostgresComboSaleRepository implements ComboSaleRepository {
       ])
 
       .getRawMany();
+  }
+
+  async findSales(
+    companyId: string,
+    filters: {
+      status?: string;
+      saleType?: 'DIRECT' | 'ORDER';
+      comboId?: string;
+    },
+  ): Promise<ComboSaleListItem[]> {
+    const query = this.repository
+      .createQueryBuilder('sale')
+
+      .leftJoin('sale.combo', 'combo')
+
+      .leftJoin('sale.order', 'ord')
+
+      .leftJoin('ord.table', 'dt')
+
+      .where('sale.companyId = :companyId', { companyId });
+
+    // Filtrar por estado
+    if (filters.status) {
+      query.andWhere('sale.status = :status', {
+        status: filters.status,
+      });
+    }
+
+    // Filtrar por combo
+    if (filters.comboId) {
+      query.andWhere('sale.comboId = :comboId', {
+        comboId: filters.comboId,
+      });
+    }
+
+    // Ventas directas
+    if (filters.saleType === 'DIRECT') {
+      query.andWhere('sale.orderId IS NULL');
+    }
+
+    // Ventas asociadas a una comanda
+    if (filters.saleType === 'ORDER') {
+      query.andWhere('sale.orderId IS NOT NULL');
+    }
+
+    // Campos de respuesta
+    query.select([
+      'sale.id AS "id"',
+      'sale.companyId AS "companyId"',
+      'sale.comboId AS "comboId"',
+      'combo.code AS "comboCode"',
+      'combo.name AS "comboName"',
+      'sale.totalUnits AS "totalUnits"',
+      'sale.deliveredUnits AS "deliveredUnits"',
+      'sale.status AS "status"',
+      'sale.orderId AS "orderId"',
+      'ord.orderNumber AS "orderNumber"',
+      'dt.code AS "tableCode"',
+    ]);
+
+    // Ventas más recientes primero
+    query.orderBy('sale.createdAt', 'DESC');
+
+    const entities = await query.getRawMany<{
+      id: string;
+      companyId: string;
+      comboId: string;
+      comboCode: string;
+      comboName: string;
+      totalUnits: number | string;
+      deliveredUnits: number | string;
+      status: string;
+      orderId: string | null;
+      orderNumber: string | null;
+      tableCode: string | null;
+    }>();
+
+    return entities.map((entity) => {
+      const totalUnits = Number(entity.totalUnits);
+
+      const deliveredUnits = Number(entity.deliveredUnits);
+
+      return {
+        id: entity.id,
+
+        companyId: entity.companyId,
+
+        comboId: entity.comboId,
+
+        comboCode: entity.comboCode,
+
+        comboName: entity.comboName,
+
+        totalUnits,
+
+        deliveredUnits,
+
+        pendingUnits: Math.max(0, totalUnits - deliveredUnits),
+
+        status: entity.status,
+
+        saleType: entity.orderId ? ('ORDER' as const) : ('DIRECT' as const),
+
+        orderId: entity.orderId,
+
+        orderNumber: entity.orderNumber,
+
+        tableCode: entity.tableCode,
+      };
+    });
+  }
+
+  async findSaleDetail(
+    companyId: string,
+    saleId: string,
+  ): Promise<ComboSaleListItem | null> {
+    const sales = await this.findSales(companyId, {});
+
+    return sales.find((sale) => sale.id === saleId) ?? null;
   }
 }

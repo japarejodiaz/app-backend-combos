@@ -26,6 +26,7 @@ import { QrGeneratorService }
 
 import { GenerateQrUseCase }
     from '../../../application/combos-sale/use-cases/qr/generate-qr.use-case';
+import { GetComboSalesUseCase } from '../../../application/combos-sale/use-cases/get-combo-sales.use-case';
 
 
 @Module({
@@ -48,6 +49,7 @@ import { GenerateQrUseCase }
         GetDeliveriesByComboSaleUseCase,
         QrGeneratorService,
         GenerateQrUseCase,
+        GetComboSalesUseCase,
 
         {
             provide: ComboSaleRepository,

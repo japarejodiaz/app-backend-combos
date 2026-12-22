@@ -11,7 +11,8 @@ import { TableModule } from './interface/http/table/table.module';
 import { OrderModule } from './interface/http/order/order.module';
 import { ComboModule } from './interface/http/combo/combo.module';
 import { DashboardModule } from './interface/http/dashboard/dashboard.module';
-import { DeliveryLogModule} from './interface/http/delivery-log/delivery-log.module'
+import { DeliveryLogModule } from './interface/http/delivery-log/delivery-log.module';
+import { QrAccessModule } from './interface/http/qr-access/qr-access.module';
 
 import appConfig from './infrastructure/config/app.config';
 import databaseConfig from './infrastructure/config/database.config';
@@ -43,7 +44,8 @@ import { typeOrmAsyncConfig } from './infrastructure/database/typeorm.config';
     OrderModule,
     ComboModule,
     DashboardModule,
-    DeliveryLogModule
+    DeliveryLogModule,
+    QrAccessModule
   ],
   controllers: [HealthController],
 })
