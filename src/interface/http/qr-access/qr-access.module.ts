@@ -13,6 +13,8 @@ import { PostgresQrAccessRepository } from '../../../infrastructure/persistence/
 import { CreateQrAccessUseCase } from '../../../application/qr-access/use-cases/create-qr-access.use-case';
 
 import { GetPublicConsumptionUseCase } from '../../../application/qr-access/use-cases/get-public-consumption.use-case';
+import { RevokeQrAccessUseCase }
+  from '../../../application/qr-access/use-cases/revoke-qr-access.use-case';
 
 import { GenerateQrTokenService } from '../../../infrastructure/security/services/generate-qr-token.service';
 
@@ -29,6 +31,7 @@ import { PublicQrController } from './public-qr.controller';
     CreateQrAccessUseCase,
     GetPublicConsumptionUseCase,
     GenerateQrTokenService,
+    RevokeQrAccessUseCase,
     {
       provide: QrAccessRepository,
       useClass: PostgresQrAccessRepository,
